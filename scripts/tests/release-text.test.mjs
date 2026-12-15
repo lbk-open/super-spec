@@ -198,8 +198,10 @@ test('unsafe title, body, message, metadata, update bytes or map shapes never wr
 test('all non-changelog generated files are validated, not silently rewritten', async () => {
   const api = client(); guardReleaseWrites(api, context);
   const safe = '{"$schema":"https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json","version":"0.2.0"}';
-  const valid = await api.buildChangeSet([{path: '.release-please-manifest.json', updater: {updateContent: () => safe}}], 'main');
-  assert.equal(valid.get('.release-please-manifest.json').content, safe);
+  for (const path of ['.release-please-manifest.json', 'plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json']) {
+    const valid = await api.buildChangeSet([{path, updater: {updateContent: () => safe}}], 'main');
+    assert.equal(valid.get(path).content, safe, `${path} must remain an allowed generated update path`);
+  }
   await assert.rejects(api.buildChangeSet([{path: 'package.json', updater: {updateContent: () => `{"url":"${root}/pull/7"}`}}], 'main'), {message: POLICY_ERROR});
   await assert.rejects(api.buildChangeSet([{path: '../escape', updater: {updateContent: () => clean}}], 'main'), {message: POLICY_ERROR});
 });

@@ -1,9 +1,12 @@
 # SuperSpec Repository Guide
 
-SuperSpec delivers portable Agent Skills (SKILL.md) from one source for Claude
-Code, Codex, Pi and OpenCode. This is a prompt-first toolkit, not an application
-server or runtime workflow engine. Correctness includes valid manifests, complete
-links, coherent prompt contracts and honest evidence, not live agent behavior proof.
+SuperSpec delivers portable Agent Skills (SKILL.md) from one source for every
+agent that reads Agent Skills or loads Agent Plugins packages, including Claude
+Code, Codex, Pi, OpenCode, ZCode, MiniMax Code, DeepSeek Harness and Antigravity
+([compatibility](docs/compatibility.md)). This is a prompt-first toolkit, not an
+application server or runtime workflow engine. Correctness includes valid
+manifests, complete links, coherent prompt contracts and honest evidence, not
+live agent behavior proof.
 
 ## Validation
 
@@ -27,10 +30,13 @@ frontmatter. Keep portable descriptions (at most 1024 characters), no host-speci
 fields/model overrides. Shared references live in ss-references; guardrails in
 ss-guardrails. Install all 20 skills side by side: sibling links must survive copying.
 
-Keep the five JSON manifests valid: package.json, .claude-plugin/plugin.json,
-.claude-plugin/marketplace.json, .codex-plugin/plugin.json, and
-.agents/plugins/marketplace.json. The package and both plugin versions stay aligned;
-Pi's ./skills declaration and local marketplace paths remain intact. The local
+Keep the six JSON manifests valid: plugin.json, package.json,
+.claude-plugin/plugin.json, .claude-plugin/marketplace.json,
+.codex-plugin/plugin.json, and .agents/plugins/marketplace.json. plugin.json stays
+a closed Agent Plugins 1.0.0 manifest; skills/ holds only the ss-* bundle. The
+package and all plugin versions stay aligned; Pi's ./skills declaration and local
+marketplace paths remain intact. Support a new agent through those two standards
+first; add a vendor manifest only when neither applies. The local
 package name is super-spec; do not claim registry/public availability from metadata.
 [Installation](INSTALL.md) uses this checkout, not an assumed published destination.
 

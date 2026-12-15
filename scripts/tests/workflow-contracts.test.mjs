@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, lstatSync, mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -71,6 +71,27 @@ test('bundle: retired artifact machinery is absent and not referenced', () => {
     for (const name of retired) assert.equal(text.includes(`${name}.md`), false);
     for (const field of ['artifact_manifest', 'session_capsule']) assert.equal(text.includes(field), false);
   }
+});
+// Agent Plugins discovers every immediate skills/ child holding SKILL.md and
+// forbids inline components; the portable manifest must stay inside that contract.
+test('standards: Agent Plugins discovery exposes exactly the ss-* skill bundle', () => {
+  const allowed = ['$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions'];
+  const manifest = JSON.parse(read('plugin.json'));
+  assert.deepEqual(Object.keys(manifest).filter(key => !allowed.includes(key)), []);
+  assert.equal(manifest.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+  assert.equal(manifest.version, JSON.parse(read('package.json')).version);
+  assert.equal(manifest.name, JSON.parse(read('.claude-plugin/plugin.json')).name);
+  for (const entry of readdirSync(resolve(root, 'skills'), { withFileTypes: true })) {
+    assert.ok(entry.name.startsWith('ss-'), `skills/${entry.name}: outside the ss-* bundle`);
+    assert.ok(entry.isDirectory() && !entry.isSymbolicLink(), `skills/${entry.name}: must be a real skill directory`);
+    assert.ok(lstatSync(resolve(root, 'skills', entry.name, 'SKILL.md')).isFile(), `skills/${entry.name}: SKILL.md must be a regular file`);
+  }
+});
+test('standards: the compatibility matrix covers both standards and every documented agent', () => {
+  const matrix = normalize(read('docs/compatibility.md'));
+  for (const clause of ['Agent Skills', 'Agent Plugins', '.agents/skills', 'plugin.json', 'Claude Code', 'Codex', 'OpenCode',
+    'Pi npm package', 'ZCode', 'MiniMax Code', 'DeepSeek Harness', 'Antigravity', 'Adding another agent'])
+    assert.ok(matrix.includes(normalize(clause)), `docs/compatibility.md: missing ${clause}`);
 });
 
 // Each scenario checks the actual instruction for an edge, not an emulated runner.
