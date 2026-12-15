@@ -3,15 +3,19 @@
 English | [简体中文](README.zh-CN.md) · [Apache-2.0 license](LICENSE)
 
 Portable Agent Skills for feature delivery, coding, root-cause investigation,
-independent review and OpenSpec-compatible living specs. One prompt bundle works
-with Claude Code, Codex, Pi and OpenCode; no workflow runtime engine to install.
+independent review and OpenSpec-compatible living specs. The bundle follows the
+open Agent Skills and Agent Plugins 1.0 standards, so one set of files serves
+Claude Code, Codex, Pi, OpenCode, ZCode, MiniMax Code, DeepSeek Harness and
+Antigravity; no workflow runtime engine to install.
 
 ## Install from npm/Pi or a checkout
 
 The established npm/Pi distribution is `@lbk-open/super-spec`; the source checkout
-keeps the local package name `super-spec`. See [INSTALL.md](INSTALL.md) for Pi
-package installation, local plugins and manual copies, with explicit platform/scope
-consent. The [Pi gallery entry](https://pi.dev/packages/@lbk-open/super-spec) and
+keeps the local package name `super-spec`. See [INSTALL.md](INSTALL.md) for the
+Agent Skills bundle, the Agent Plugins package, Pi package installation, local
+plugins and manual copies, with explicit platform/scope
+consent; [compatibility.md](docs/compatibility.md) lists each agent's locations
+and plugin route. The [Pi gallery entry](https://pi.dev/packages/@lbk-open/super-spec) and
 previous npm release 0.1.1 establish the channel, not availability of 0.2.0: check
 the registry's actual version before installing a particular release. Then request:
 
@@ -85,11 +89,13 @@ native cwd/delegation/terminal-result capabilities and explicit dependencies.
 - [Roles, waiting and recovery](docs/multi-agent.md)
 - [Workspaces and multiple repositories](docs/worktree-and-multi-repo.md)
 - [Living specs](docs/spec-driven.md) · [Guardrails](docs/guardrails.md)
+- [Agent compatibility](docs/compatibility.md)
 - [Architecture](docs/architecture.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 - Checkout only: `AGENTS.md` (repository guide), `RELEASING.md` (release boundaries)
 
-The npm bundle includes skills, documentation, local plugin manifests and the Codex
-icon, not Git history, repository instructions, tests or release tooling. Use a full
+The npm bundle includes skills, documentation, local and Agent Plugins manifests
+and the Codex icon, not Git history, repository instructions, tests or release
+tooling. Use a full
 repository checkout for development and release work; the existing GitHub v0.2.0 tag
 is not the repaired npm candidate's source identity (see checkout `RELEASING.md`).
 

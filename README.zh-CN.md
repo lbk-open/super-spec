@@ -3,14 +3,16 @@
 [English](README.md) | 简体中文 · [Apache-2.0 许可证](LICENSE)
 
 SuperSpec 把功能交付、编码、根因调查、独立评审和兼容 OpenSpec 的持续规格整理成
-可移植的 Agent Skills（供编程助手读取的工作说明）。Claude Code、Codex、Pi 和
-OpenCode 共用一套文件，不需要安装工作流运行引擎。
+可移植的 Agent Skills（供编程助手读取的工作说明）。整套文件遵循开放的 Agent Skills
+和 Agent Plugins 1.0 标准，Claude Code、Codex、Pi、OpenCode、ZCode、MiniMax Code、
+DeepSeek Harness 和 Antigravity 共用同一套文件，不需要安装工作流运行引擎。
 
 ## 从 npm/Pi 或检出目录安装
 
 已有的 npm/Pi 分发名称是 `@lbk-open/super-spec`；源码检出目录保留本地包名
-`super-spec`。按照 [INSTALL.md](INSTALL.md) 选择 Pi 包、本地插件或手动复制，
-安装前必须明确用户选择的助手和项目/全局范围。
+`super-spec`。按照 [INSTALL.md](INSTALL.md) 选择 Agent Skills 技能包、Agent Plugins
+插件包、Pi 包、本地插件或手动复制，安装前必须明确用户选择的助手和项目/全局范围；
+[兼容性矩阵](docs/compatibility.md) 列出每个助手读取的目录和插件路线。
 [Pi 市场条目](https://pi.dev/packages/@lbk-open/super-spec) 和此前 npm 0.1.1
 版本证明已有此分发渠道，不代表 0.2.0 已发布；安装指定版本前需查询注册表现有版本。
 安装后可以说：
@@ -79,12 +81,13 @@ full 模式交付真实的拉取请求，或在权限限制下如实交付本地
 - [角色、等待和恢复](docs/multi-agent.md)
 - [工作目录与多仓库](docs/worktree-and-multi-repo.md)
 - [持续规格](docs/spec-driven.md) · [安全质量规则](docs/guardrails.md)
+- [助手兼容性](docs/compatibility.md)
 - [架构](docs/architecture.md) · [安全](SECURITY.md) · [更新记录](CHANGELOG.md)
 - 仅完整源码检出目录提供：`AGENTS.md`（仓库指南）、`RELEASING.md`（发布边界）
 
-npm 包包含技能、文档、本地插件清单和 Codex 图标，不包含 Git 历史、仓库指令、
-测试或发布工具。开发和发布需使用完整检出目录；现有 GitHub v0.2.0 标签并非修复后
-npm 候选包的源码身份，详见检出目录中的 `RELEASING.md`。
+npm 包包含技能、文档、本地及 Agent Plugins 插件清单和 Codex 图标，不包含 Git
+历史、仓库指令、测试或发布工具。开发和发布需使用完整检出目录；现有 GitHub v0.2.0
+标签并非修复后 npm 候选包的源码身份，详见检出目录中的 `RELEASING.md`。
 
 完整检出目录使用 `./scripts/validate.sh` 验证；Node 测试检查静态提示契约及削弱条款的失败，
 不证明真实助手或平台已经执行成功。工作流本身不需要 Node 辅助程序。原生安装、

@@ -18,6 +18,7 @@ failures = []
 def fail(message): failures.append(message)
 
 manifests = [
+    'plugin.json',
     '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json',
     '.codex-plugin/plugin.json', '.agents/plugins/marketplace.json', 'package.json',
 ]
@@ -26,8 +27,8 @@ for name in manifests:
     try: data[name] = json.loads(pathlib.Path(name).read_text())
     except (ValueError, OSError) as error: fail(f'{name}: invalid JSON ({error})')
 versions = {name: data[name].get('version') for name in
-            ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'package.json'] if name in data}
-if len(versions) != 3 or len(set(versions.values())) != 1 or not all(versions.values()):
+            ['plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'package.json'] if name in data}
+if len(versions) != 4 or len(set(versions.values())) != 1 or not all(versions.values()):
     fail(f'missing or mismatched versions: {versions}')
 if 'package.json' in data:
     package = data['package.json']
@@ -41,6 +42,19 @@ try:
         if entry.get('name') != package.get('name') or entry.get('version') != package.get('version'):
             fail('package-lock.json: root package identity/version differs')
 except (ValueError, OSError) as error: fail(f'package-lock.json: {error}')
+# Agent Plugins 1.0.0 is a closed schema: no inline components, fixed skills/ discovery.
+portable = data.get('plugin.json')
+if not isinstance(portable, dict): portable = {}
+outside = sorted(set(portable) - {'$schema', 'name', 'version', 'description', 'author',
+                                  'homepage', 'repository', 'license', 'keywords', 'extensions'})
+if outside: fail(f'plugin.json: fields outside Agent Plugins 1.0.0: {outside}')
+if portable.get('$schema') != 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json':
+    fail('plugin.json: $schema must declare Agent Plugins 1.0.0')
+plugin_name = portable.get('name')
+if (not isinstance(plugin_name, str) or not re.fullmatch(r'[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?', plugin_name)
+        or '--' in plugin_name or '..' in plugin_name or len(plugin_name) > 64
+        or plugin_name != data.get('.claude-plugin/plugin.json', {}).get('name')):
+    fail('plugin.json: name must be a valid Agent Plugins name shared by every plugin manifest')
 for name in ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json']:
     plugins = data.get(name, {}).get('plugins', [])
     if not plugins: fail(f'{name}: missing local plugin declaration')
@@ -64,6 +78,12 @@ if icon and not pathlib.Path(icon).is_file(): fail('Codex manifest: missing comp
 
 skill_dirs = sorted(path for path in pathlib.Path('skills').iterdir()
                     if path.is_dir() and path.name.startswith('ss-'))
+# Agent Plugins treats every immediate skills/ child holding SKILL.md as one skill.
+for path in pathlib.Path('skills').iterdir():
+    if path.is_symlink() or not path.is_dir() or not path.name.startswith('ss-'):
+        fail(f'skills/{path.name}: only ss-* skill directories belong in the bundle')
+for path in pathlib.Path('skills').rglob('*'):
+    if path.is_symlink(): fail(f'{path}: symlink inside the skill bundle')
 for directory in skill_dirs:
     path = directory / 'SKILL.md'
     if not path.is_file():

@@ -34,7 +34,7 @@ sys.exit(bool(context['failures']))
 `;
 function withManifests(check) {
   const fixture = mkdtempSync(resolve(tmpdir(), 'super-spec-npm-manifests-'));
-  const files = ['package.json', 'package-lock.json', '.claude-plugin/plugin.json',
+  const files = ['plugin.json', 'package.json', 'package-lock.json', '.claude-plugin/plugin.json',
     '.claude-plugin/marketplace.json', '.codex-plugin/plugin.json', '.agents/plugins/marketplace.json'];
   const originals = Object.fromEntries(files.map(path => [path, json(path)]));
   const validate = (name, args = [], mutate = () => {}) => {
@@ -76,6 +76,12 @@ test('npm-release: both lock root names and all root/plugin versions remain bind
         data => { data['package.json'].version = '0.1.1'; },
         data => { data['.claude-plugin/plugin.json'].version = '0.1.1'; },
         data => { data['.codex-plugin/plugin.json'].version = '0.1.1'; },
+        data => { data['plugin.json'].version = '0.1.1'; },
+        data => { data['plugin.json'].$schema = 'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json'; },
+        data => { data['plugin.json'].skills = './skills'; },
+        // Equal names isolate the Agent Plugins name format from the shared-name rule.
+        data => { data['plugin.json'].name = data['.claude-plugin/plugin.json'].name = 'Super_Spec'; },
+        data => { data['plugin.json'].name = 'other-plugin'; },
         data => { data['package.json'].pi.skills = ['./missing']; },
         data => { data['package.json'].keywords = []; },
       ];
@@ -121,6 +127,7 @@ test('npm-release: real packed allowlist closes Markdown links and local plugin 
   assert.equal(packages.length, 1);
   const paths = packages[0].files.map(file => file.path);
   for (const path of ['README.md', 'README.zh-CN.md', 'INSTALL.md', 'LICENSE', 'CHANGELOG.md', 'SECURITY.md',
+    'plugin.json',
     '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.codex-plugin/plugin.json',
     '.agents/plugins/marketplace.json', 'assets/icon.svg']) assert.ok(paths.includes(path), `bundle missing ${path}`);
   for (const path of paths) {

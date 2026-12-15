@@ -22,9 +22,12 @@ mandatory Node runtime, database, signing package, coordinator or retention engi
 
 ## Distribution and checks
 
-Local Claude and Codex manifests plus package.json's Pi skill declaration point
-at the same skills tree. Versions and 20-skill count are unchanged. No public
-registry destination is inferred. Manual discovery copies directories unchanged.
+The portable Agent Plugins [plugin.json](../plugin.json), the local Claude and
+Codex manifests and package.json's Pi skill declaration point at the same skills
+tree, so supporting a new agent that follows either standard needs no new
+vendor manifest ([compatibility](compatibility.md)). Versions and 20-skill count
+are unchanged. No public registry destination is inferred. Manual discovery
+copies directories unchanged.
 
 The repository validator checks manifests, all local Markdown/manifest paths,
 frontmatter, English documentation and prompt contracts with weakening mutations.

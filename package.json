@@ -6,13 +6,19 @@
   "keywords": [
     "pi-package",
     "agent-skills",
+    "agent-plugins",
     "claude-code",
     "codex",
-    "opencode"
+    "opencode",
+    "zcode",
+    "minimax-code",
+    "antigravity",
+    "deepseek-harness"
   ],
   "files": [
     "skills/",
     "docs/",
+    "plugin.json",
     "INSTALL.md",
     "README.zh-CN.md",
     "CHANGELOG.md",

@@ -146,7 +146,7 @@ function options(value, keys) {
   return value;
 }
 
-const generatedPaths = new Set(['CHANGELOG.md', 'package.json', 'package-lock.json', '.release-please-manifest.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json']);
+const generatedPaths = new Set(['CHANGELOG.md', 'package.json', 'package-lock.json', '.release-please-manifest.json', 'plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json']);
 
 // These methods precede code-suggester's blob/branch/commit writes and upstream
 // tag/Release writes in release-please 17.3.0. The version is bound by the runner.

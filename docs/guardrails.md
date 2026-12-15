@@ -99,11 +99,10 @@ Skills reference guardrails through plain sibling relative paths:
 `../ss-guardrails/core.md`, and `../ss-guardrails/<lang>.md` when the target
 project's language is known. This resolves the same way regardless of which
 runtime is asking, because `ss-guardrails` sits as a sibling directory to
-every other skill in both places a skill can run from — the repository
-checkout that Claude Code loads as a plugin, and the `~/.agents/skills/`
-copy that Codex CLI, Pi, and OpenCode read from (see
-[architecture.md](./architecture.md) for how one `SKILL.md` serves all four
-runtimes).
+every other skill wherever a skill runs from: a package root an agent loads as
+a plugin, or the `.agents/skills/` copy that Agent Skills agents read (see
+[architecture.md](./architecture.md) and [compatibility.md](./compatibility.md)
+for how one `SKILL.md` serves every runtime).
 
 Guardrails are read at the moment a skill needs them; they are never written
 into the project being worked on. That's a deliberate constraint, not an

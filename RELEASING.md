@@ -19,6 +19,7 @@ npm and the [Pi gallery entry](https://pi.dev/packages/@lbk-open/super-spec) are
 ## Authorized scoped staging
 
 Keep version 0.2.0 aligned in [package.json](package.json), both lock root entries,
+[Agent Plugins manifest](plugin.json),
 [Claude manifest](.claude-plugin/plugin.json) and
 [Codex manifest](.codex-plugin/plugin.json); update [CHANGELOG.md](CHANGELOG.md).
 The default [canonical validator](scripts/validate.sh) strictly requires local
@@ -94,7 +95,8 @@ paths = {entry['path'] for entry in candidate['files']}
 ```
 
 Check all 20 skill directories, every relative Markdown link against that file
-list, local plugin manifests and the Codex icon. The explicit allowlist includes
+list, local plugin manifests, the portable plugin.json and the Codex icon. The
+explicit allowlist includes
 only skills, docs, essential root docs/manifests/assets; npm also includes README,
 LICENSE and package.json. Repository instructions, tests, release helpers, workflows,
 Git metadata and credentials must stay out. Do not broaden the upload to make links
@@ -144,7 +146,7 @@ and schema URLs, documentation under `nodejs.org`, `docs.github.com` and
 `docs.npmjs.com`, and package tarball URLs under `registry.npmjs.org`. Other
 library documentation destinations require an explicit policy change rather
 than being silently removed or accepted. Generated files are restricted to the
-root CHANGELOG, package/version manifests (including the two plugin manifests)
+root CHANGELOG, package/version manifests (including the three plugin manifests)
 and package lock; new update paths or
 upstream versions require review of the checks first. These checks are not a
 proof that arbitrary prose contains no sensitive information.
