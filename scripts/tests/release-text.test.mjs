@@ -267,7 +267,9 @@ test('the scoped package identity is retained while other owner text still fails
     assert.equal(sanitizeReleaseText(input, context), input);
     assert.equal(sanitizeReleaseText(sanitizeReleaseText(input, context), context), input);
   }
-  for (const input of [`${scoped}-other`, `@example-owner/other`, '@example-owner', `${scoped} and example-owner`]) {
+  // Only the whole package name is retained: nothing may be glued to either side of it.
+  for (const input of [`${scoped}-other`, `${scoped}.`, `${scoped}_`, `me${scoped}`, `-${scoped}`,
+    `@example-owner/other`, '@example-owner', `${scoped} and example-owner`]) {
     assert.throws(() => sanitizeReleaseText(input, context), {message: POLICY_ERROR});
   }
   const api = client(); guardReleaseWrites(api, context);

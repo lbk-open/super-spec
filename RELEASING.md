@@ -137,7 +137,9 @@ compare, commit, issue and pull request links become plain version, short commit
 or `#number` labels. Inline, reference, autolink and bare URL forms are checked;
 feature descriptions, versions and dates remain intact. The scoped name
 `@lbk-open/super-spec` is the package identity of the distribution, not
-repository-owner text, and is retained. Unknown destinations, malformed links,
+repository-owner text; it is retained only as a whole package name, with no
+package-name character (letter, digit, `.`, `_` or `-`) glued to either side.
+Unknown destinations, malformed links,
 any other repository-owner text, local paths, encoded links, secret-like values
 and unsupported update shapes stop publication. Text is limited to 65,536
 characters; oversized notes never fall back to a public archive. Failures report

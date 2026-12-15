@@ -22,9 +22,10 @@ function text(value, allowEmpty = false) {
 const escapeRegExp = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // The scoped name built from the repository context is the distribution's package
-// identity, not repository-owner text. Any other owner text still fails.
+// identity, not repository-owner text, but only as a whole package name. Any other
+// owner text still fails.
 function assertNoIdentity(value, context) {
-  const scoped = new RegExp(`@${escapeRegExp(context.owner)}/${escapeRegExp(context.repo)}(?![A-Za-z0-9_.-])`, 'gi');
+  const scoped = new RegExp(`(?<![A-Za-z0-9_.-])@${escapeRegExp(context.owner)}/${escapeRegExp(context.repo)}(?![A-Za-z0-9_.-])`, 'gi');
   if (value.replace(scoped, '').toLowerCase().includes(context.owner.toLowerCase())) fail();
 }
 
