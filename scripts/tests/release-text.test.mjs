@@ -202,8 +202,92 @@ test('all non-changelog generated files are validated, not silently rewritten', 
     const valid = await api.buildChangeSet([{path, updater: {updateContent: () => safe}}], 'main');
     assert.equal(valid.get(path).content, safe, `${path} must remain an allowed generated update path`);
   }
+  // The shipped portable manifest carries the canonical Agent Plugins $schema; its own version bump must survive.
+  const portable = await readFile(new URL('../../plugin.json', import.meta.url), 'utf8');
+  const kept = await api.buildChangeSet([{path: 'plugin.json', updater: {updateContent: () => portable}}], 'main');
+  assert.equal(kept.get('plugin.json').content, portable, 'the shipped plugin.json must pass the generated-file checks');
+  await assert.rejects(api.buildChangeSet([{path: 'plugin.json', updater: {updateContent: () => portable.replace('schemas/1.0.0/', 'schemas/1.1.0/')}}], 'main'), {message: POLICY_ERROR});
   await assert.rejects(api.buildChangeSet([{path: 'package.json', updater: {updateContent: () => `{"url":"${root}/pull/7"}`}}], 'main'), {message: POLICY_ERROR});
   await assert.rejects(api.buildChangeSet([{path: '../escape', updater: {updateContent: () => clean}}], 'main'), {message: POLICY_ERROR});
+});
+
+test('proposals for files the checkout lacks pass only while they yield no change', async () => {
+  // Paths and flags as proposed by release-please 17.3.0 for this repository; three of
+  // them name files the checkout does not have.
+  const absent = ['npm-shrinkwrap.json', 'samples/package.json', 'changelog.json'];
+  const proposal = (path, createIfMissing, updater) => ({path, createIfMissing, updater});
+  const untouched = {updateContent: () => { throw new Error('a missing file must not be rendered'); }};
+  const list = [
+    proposal('package-lock.json', false, {updateContent: () => '{"lockfileVersion":3}'}),
+    ...absent.map(path => proposal(path, false, untouched)),
+    proposal('CHANGELOG.md', true, updates(notes)[0].updater),
+    proposal('package.json', false, {updateContent: () => '{"version":"0.3.0"}'}),
+    proposal('plugin.json', false, {updateContent: () => '{"version":"0.3.0"}'}),
+    proposal('.claude-plugin/plugin.json', false, {updateContent: () => '{"version":"0.3.0"}'}),
+    proposal('.codex-plugin/plugin.json', false, {updateContent: () => '{"version":"0.3.0"}'}),
+    proposal('.release-please-manifest.json', false, {updateContent: () => '{".":"0.3.0"}'}),
+  ];
+  const api = client();
+  // Upstream skips a missing file unless the update may create it.
+  api.buildChangeSet = async proposals => {
+    const changes = new Map();
+    for (const update of proposals) {
+      if (absent.includes(update.path) && !update.createIfMissing) continue;
+      const content = update.updater.updateContent(absent.includes(update.path) ? undefined : 'old');
+      if (content) changes.set(update.path, {content, originalContent: absent.includes(update.path) ? null : 'old', mode: '100644'});
+    }
+    return changes;
+  };
+  guardReleaseWrites(api, context);
+  const written = list.map(update => update.path).filter(path => !absent.includes(path));
+  const pr = {title, body: notes, headBranchName: 'release-please--branches--main--components--super-spec'};
+  await api.createPullRequest(pr, 'main', title, list);
+  assert.equal(api.calls.at(-1).kind, 'branch-and-pr');
+  assert.deepEqual([...api.calls.at(-1).changes.keys()], written);
+  await api.updatePullRequest(12, {...pr, headRefName: pr.headBranchName, updates: list}, 'main', {});
+  assert.equal(api.calls.at(-1).kind, 'branch-and-pr-update');
+  assert.deepEqual([...api.calls.at(-1).changes.keys()], written);
+  for (const bad of [
+    proposal('samples/package.json', false, {updateContent: () => '{"version":"0.3.0"}'}),
+    proposal('samples/package.json', true, untouched),
+    proposal('samples/package.json', undefined, untouched),
+    proposal(7, false, untouched),
+  ]) {
+    const api = client(); guardReleaseWrites(api, context);
+    await assert.rejects(api.buildChangeSet([bad], 'main'), {message: POLICY_ERROR});
+    await assert.rejects(api.createPullRequest(pr, 'main', title, [bad]), {message: POLICY_ERROR});
+    assert.ok(api.calls.every(call => call === 'build'));
+  }
+});
+
+test('the scoped package identity is retained while other owner text still fails', async () => {
+  const scoped = '@example-owner/example-project';
+  const line = `Restore staging for \`${scoped}\` while keeping the source identity`;
+  for (const input of [line, `${scoped}@0.2.0`, `${scoped}/skills`]) {
+    assert.equal(sanitizeReleaseText(input, context), input);
+    assert.equal(sanitizeReleaseText(sanitizeReleaseText(input, context), context), input);
+  }
+  // Only the whole package name is retained: nothing may be glued to either side of it.
+  for (const input of [`${scoped}-other`, `${scoped}.`, `${scoped}_`, `me${scoped}`, `-${scoped}`,
+    `@example-owner/other`, '@example-owner', `${scoped} and example-owner`]) {
+    assert.throws(() => sanitizeReleaseText(input, context), {message: POLICY_ERROR});
+  }
+  const api = client(); guardReleaseWrites(api, context);
+  const changelog = `## 0.3.0 (2026-12-15)\n\n### Bug Fixes\n\n* Unblock release checks ([#11](${root}/pull/11))\n\n## 0.2.0 (2026-10-31)\n\n- ${line}\n`;
+  const changes = await api.buildChangeSet(updates(changelog), 'main');
+  assert.equal(changes.get('CHANGELOG.md').content, changelog.replace(`([#11](${root}/pull/11))`, '(#11)'));
+  const notes = `## 0.2.0 (2026-10-11)\n\n### Distribution repair\n\n- ${line}\n`;
+  await api.createRelease({...release, notes}, {});
+  assert.equal(api.calls.at(-1).release.notes, notes);
+});
+
+test('the shipped changelog passes the checks for its own repository', async () => {
+  const own = 'lbk-open/super-spec';
+  const changelog = await readFile(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
+  assert.equal(sanitizeReleaseText(changelog, own), changelog);
+  const api = client(); guardReleaseWrites(api, own);
+  const changes = await api.buildChangeSet(updates(changelog), 'main');
+  assert.equal(changes.get('CHANGELOG.md').content, changelog);
 });
 
 test('current candidate release notes are checked before tag creation; history is never edited', async () => {

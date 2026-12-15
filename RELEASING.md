@@ -135,24 +135,35 @@ point requires release-please 17.3.0 before making any publication request.
 Repository context comes from the workflow environment. Recognized repository
 compare, commit, issue and pull request links become plain version, short commit
 or `#number` labels. Inline, reference, autolink and bare URL forms are checked;
-feature descriptions, versions and dates remain intact. Unknown destinations,
-malformed links, remaining repository-owner text, local paths, encoded links,
-secret-like values and unsupported update shapes stop publication. Text is
-limited to 65,536 characters; oversized notes never fall back to a public archive.
-Failures report a constant message, not note content or upstream exceptions.
+feature descriptions, versions and dates remain intact. The scoped name
+`@lbk-open/super-spec` is the package identity of the distribution, not
+repository-owner text; it is retained only as a whole package name, with no
+package-name character (letter, digit, `.`, `_` or `-`) glued to either side.
+Unknown destinations, malformed links,
+any other repository-owner text, local paths, encoded links, secret-like values
+and unsupported update shapes stop publication. Text is limited to 65,536
+characters; oversized notes never fall back to a public archive. Failures report
+a constant message, not note content or upstream exceptions.
 
 The bounded link policy retains the release tool's exact documentation/footer
-and schema URLs, documentation under `nodejs.org`, `docs.github.com` and
-`docs.npmjs.com`, and package tarball URLs under `registry.npmjs.org`. Other
+and schema URLs, the canonical Agent Plugins 1.0.0 manifest schema URL carried by
+[plugin.json](plugin.json), documentation under `nodejs.org`, `docs.github.com`
+and `docs.npmjs.com`, and package tarball URLs under `registry.npmjs.org`. Other
 library documentation destinations require an explicit policy change rather
 than being silently removed or accepted. Generated files are restricted to the
 root CHANGELOG, package/version manifests (including the three plugin manifests)
-and package lock; new update paths or
-upstream versions require review of the checks first. These checks are not a
+and package lock. The tool also proposes updates for files this checkout does
+not have, such as a shrinkwrap file or a sample manifest; such a proposal is
+tolerated only when it cannot create the file, and any change outside the
+allowed paths still stops publication. New update paths or upstream versions
+require review of the checks first. These checks are not a
 proof that arbitrary prose contains no sensitive information.
 
 Run the focused tests with `node --test scripts/tests/release-text.test.mjs`.
 The canonical repository validator includes them automatically. These tests use
 mocked publication boundaries; they do not trigger live releases or prove a
-successful production installation. Release helpers and runner tool dependencies
+successful production installation. Before changing the release configuration
+or the tool revision, rehearse the entry point against the repository with every
+write recorded instead of sent; the mocked tests cannot show which files the
+tool will propose. Release helpers and runner tool dependencies
 are outside the package's explicit distribution allowlist.

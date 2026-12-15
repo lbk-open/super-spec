@@ -19,15 +19,23 @@ function text(value, allowEmpty = false) {
   return value;
 }
 
+const escapeRegExp = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// The scoped name built from the repository context is the distribution's package
+// identity, not repository-owner text, but only as a whole package name. Any other
+// owner text still fails.
 function assertNoIdentity(value, context) {
-  if (value.toLowerCase().includes(context.owner.toLowerCase())) fail();
+  const scoped = new RegExp(`(?<![A-Za-z0-9_.-])@${escapeRegExp(context.owner)}/${escapeRegExp(context.repo)}(?![A-Za-z0-9_.-])`, 'gi');
+  if (value.replace(scoped, '').toLowerCase().includes(context.owner.toLowerCase())) fail();
 }
 
-// Exact upstream documentation/schema URLs and public documentation/registry
-// hosts are retained. Repository links must be recognized, not merely stripped.
+// Exact upstream documentation/schema URLs, the canonical Agent Plugins manifest
+// schema and public documentation/registry hosts are retained. Repository links
+// must be recognized, not merely stripped.
 function allowedDocumentation(url) {
   return /^https:\/\/github\.com\/googleapis\/release-please(?:#release-please)?$/.test(url) ||
     /^https:\/\/raw\.githubusercontent\.com\/googleapis\/release-please\/main\/schemas\/(?:config|manifest)\.json$/.test(url) ||
+    /^https:\/\/agent-plugins\.org\/schemas\/1\.0\.0\/plugin\.schema\.json$/.test(url) ||
     /^https:\/\/(?:nodejs\.org|docs\.github\.com|docs\.npmjs\.com)\/[A-Za-z0-9_./#-]+$/.test(url) ||
     /^https:\/\/registry\.npmjs\.org\/(?:@[A-Za-z0-9_.-]+\/)?[A-Za-z0-9_.-]+\/-\/[A-Za-z0-9_.-]+\.tgz$/.test(url);
 }
@@ -100,7 +108,7 @@ export function sanitizeReleaseText(value, repository) {
   });
   result = result.replace(/<https:\/\/[^\s<>]+>/g, whole => destination(whole.slice(1, -1), context) ?? whole);
   result = result.replace(/https:\/\/[^\s<>"'()[\]]+/g, url => destination(url, context) ?? url);
-  const escaped = repository.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = escapeRegExp(repository);
   result = result.replace(new RegExp(`${escaped}(?:#([1-9]\\d*)|@([0-9a-f]{7,40}))`, 'gi'), (_, issue, commit) => issue ? `#${issue}` : commit.slice(0, 7));
   text(result);
   assertNoIdentity(result, context);
@@ -159,10 +167,14 @@ export function guardReleaseWrites(github, repository) {
   const validateUpdates = updates => {
     if (!Array.isArray(updates) || !updates.length) fail();
     for (const update of updates) {
-      if (!update || typeof update !== 'object' || !generatedPaths.has(update.path) ||
+      if (!update || typeof update !== 'object' || typeof update.path !== 'string' || !update.path ||
           Object.keys(update).some(key => !['path', 'updater', 'createIfMissing', 'cachedFileContents'].includes(key)) ||
           (update.createIfMissing !== undefined && typeof update.createIfMissing !== 'boolean') ||
           !update.updater || typeof update.updater.updateContent !== 'function') fail();
+      // The tool also proposes updates for files this checkout does not have. Another path
+      // may only be proposed when it cannot create the file; a change it still yields is
+      // rejected below.
+      if (!generatedPaths.has(update.path) && update.createIfMissing !== false) fail();
     }
   };
   const validatePrMetadata = pr => {
