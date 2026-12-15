@@ -23,11 +23,13 @@ function assertNoIdentity(value, context) {
   if (value.toLowerCase().includes(context.owner.toLowerCase())) fail();
 }
 
-// Exact upstream documentation/schema URLs and public documentation/registry
-// hosts are retained. Repository links must be recognized, not merely stripped.
+// Exact upstream documentation/schema URLs, the canonical Agent Plugins manifest
+// schema and public documentation/registry hosts are retained. Repository links
+// must be recognized, not merely stripped.
 function allowedDocumentation(url) {
   return /^https:\/\/github\.com\/googleapis\/release-please(?:#release-please)?$/.test(url) ||
     /^https:\/\/raw\.githubusercontent\.com\/googleapis\/release-please\/main\/schemas\/(?:config|manifest)\.json$/.test(url) ||
+    /^https:\/\/agent-plugins\.org\/schemas\/1\.0\.0\/plugin\.schema\.json$/.test(url) ||
     /^https:\/\/(?:nodejs\.org|docs\.github\.com|docs\.npmjs\.com)\/[A-Za-z0-9_./#-]+$/.test(url) ||
     /^https:\/\/registry\.npmjs\.org\/(?:@[A-Za-z0-9_.-]+\/)?[A-Za-z0-9_.-]+\/-\/[A-Za-z0-9_.-]+\.tgz$/.test(url);
 }

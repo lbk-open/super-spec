@@ -142,8 +142,9 @@ limited to 65,536 characters; oversized notes never fall back to a public archiv
 Failures report a constant message, not note content or upstream exceptions.
 
 The bounded link policy retains the release tool's exact documentation/footer
-and schema URLs, documentation under `nodejs.org`, `docs.github.com` and
-`docs.npmjs.com`, and package tarball URLs under `registry.npmjs.org`. Other
+and schema URLs, the canonical Agent Plugins 1.0.0 manifest schema URL carried by
+[plugin.json](plugin.json), documentation under `nodejs.org`, `docs.github.com`
+and `docs.npmjs.com`, and package tarball URLs under `registry.npmjs.org`. Other
 library documentation destinations require an explicit policy change rather
 than being silently removed or accepted. Generated files are restricted to the
 root CHANGELOG, package/version manifests (including the three plugin manifests)

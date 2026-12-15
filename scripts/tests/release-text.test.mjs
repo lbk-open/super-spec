@@ -202,6 +202,11 @@ test('all non-changelog generated files are validated, not silently rewritten', 
     const valid = await api.buildChangeSet([{path, updater: {updateContent: () => safe}}], 'main');
     assert.equal(valid.get(path).content, safe, `${path} must remain an allowed generated update path`);
   }
+  // The shipped portable manifest carries the canonical Agent Plugins $schema; its own version bump must survive.
+  const portable = await readFile(new URL('../../plugin.json', import.meta.url), 'utf8');
+  const kept = await api.buildChangeSet([{path: 'plugin.json', updater: {updateContent: () => portable}}], 'main');
+  assert.equal(kept.get('plugin.json').content, portable, 'the shipped plugin.json must pass the generated-file checks');
+  await assert.rejects(api.buildChangeSet([{path: 'plugin.json', updater: {updateContent: () => portable.replace('schemas/1.0.0/', 'schemas/1.1.0/')}}], 'main'), {message: POLICY_ERROR});
   await assert.rejects(api.buildChangeSet([{path: 'package.json', updater: {updateContent: () => `{"url":"${root}/pull/7"}`}}], 'main'), {message: POLICY_ERROR});
   await assert.rejects(api.buildChangeSet([{path: '../escape', updater: {updateContent: () => clean}}], 'main'), {message: POLICY_ERROR});
 });
